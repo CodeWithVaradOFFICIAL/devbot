@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DM Users - Admin Panel</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #0f0c29, #1a1a3e, #24243e); color: #e0e0e0; min-height: 100vh; }
+    .container { max-width: 900px; margin: 0 auto; padding: 30px 20px; }
+    h1 { font-size: 32px; margin-bottom: 4px; color: #5865F2; display: flex; align-items: center; gap: 12px; }
+    h1::before { content: ''; display: inline-block; width: 10px; height: 32px; background: #5865F2; border-radius: 4px; }
+    .subtitle { color: #888; font-size: 14px; margin-bottom: 24px; padding-left: 22px; }
+    .nav-links { margin-bottom: 28px; display: flex; gap: 4px; flex-wrap: wrap; background: rgba(22, 33, 62, 0.7); padding: 6px; border-radius: 12px; border: 1px solid rgba(15, 52, 96, 0.4); backdrop-filter: blur(10px); }
+    .nav-links a { color: #888; text-decoration: none; font-size: 13px; font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.2s; }
+    .nav-links a:hover { background: rgba(88, 101, 242, 0.15); color: #ccc; }
+    .nav-links a.active { background: #5865F2; color: #fff; box-shadow: 0 4px 12px rgba(88, 101, 242, 0.3); }
+    .card { background: rgba(22, 33, 62, 0.7); backdrop-filter: blur(10px); border-radius: 14px; padding: 20px; border: 1px solid rgba(15, 52, 96, 0.4); margin-bottom: 20px; }
+    .add-form { display: flex; gap: 10px; }
+    .add-form input { flex: 1; padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(15, 52, 96, 0.4); background: rgba(26, 26, 46, 0.8); color: #e0e0e0; font-size: 14px; outline: none; transition: border 0.2s; }
+    .add-form input:focus { border-color: #5865F2; box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.15); }
+    .add-form button, .btn { padding: 12px 24px; background: #5865F2; color: #fff; border: none; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+    .add-form button:hover, .btn:hover { background: #4752c4; box-shadow: 0 4px 12px rgba(88, 101, 242, 0.3); }
+    .btn-danger { background: #dc3545; }
+    .btn-danger:hover { background: #c82333; box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3) !important; }
+    .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+    .count-bar { display: flex; gap: 20px; color: #888; font-size: 14px; background: rgba(0,0,0,0.2); padding: 8px 16px; border-radius: 10px; }
+    .count-bar span { display: flex; align-items: center; gap: 6px; }
+    .count-bar .num { color: #e0e0e0; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid rgba(15, 52, 96, 0.4); font-size: 13px; }
+    th { color: #666; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; background: rgba(0,0,0,0.15); }
+    tr:hover td { background: rgba(88, 101, 242, 0.05); }
+    .remove-btn { padding: 6px 14px; background: #dc3545; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; transition: all 0.2s; }
+    .remove-btn:hover { background: #c82333; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+    .badge.sent { background: rgba(27, 94, 32, 0.6); color: #a5d6a7; }
+    .badge.pending { background: rgba(230, 81, 0, 0.6); color: #ffcc80; }
+    code { background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: #b5bac1; font-family: 'SF Mono', 'Fira Code', monospace; }
+    .empty-state { text-align: center; padding: 60px 20px; color: #555; font-size: 14px; }
+    .footer { margin-top: 60px; text-align: center; color: #444; font-size: 13px; border-top: 1px solid rgba(15, 52, 96, 0.3); padding-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>DM User Management</h1>
+    <p class="subtitle">Manage users and send DMs</p>
+    <div class="nav-links">
+      <a href="/dashboard">Servers</a>
+      <a href="/dashboard/users" class="active">DM Users</a>
+      <a href="/dashboard/settings">DM Settings</a>
+      <a href="/dashboard/embed">Embed Editor</a>
+      <a href="/dashboard/oauth">OAuth2</a>
+    </div>
+
+    <div class="card">
+      <div class="add-form">
+        <form method="POST" action="/dashboard/users/add" style="display:flex;gap:10px;width:100%;">
+          <input type="text" name="userId" placeholder="Discord User ID (e.g. 123456789012345678)" required>
+          <button type="submit">Add User</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="count-bar">
+        <span>Total: <span class="num"><%= users.length %></span></span>
+        <span>Sent: <span class="num"><%= users.filter(u => u.dm_sent === 1).length %></span></span>
+        <span>Pending: <span class="num"><%= users.filter(u => u.dm_sent === 0).length %></span></span>
+      </div>
+      <% if (users.filter(u => u.dm_sent === 1).length > 0) { %>
+        <form method="POST" action="/dashboard/users/reset" style="display:inline;">
+          <button type="submit" class="btn btn-danger">Reset All (re-send)</button>
+        </form>
+      <% } %>
+    </div>
+
+    <% if (users.length === 0) { %>
+      <div class="empty-state">No users added yet. Add a Discord User ID above.</div>
+    <% } else { %>
+      <table>
+        <thead><tr><th>#</th><th>User ID</th><th>Added</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          <% users.forEach((u, i) => { %>
+            <tr>
+              <td><%= i + 1 %></td>
+              <td><code><%= u.user_id %></code></td>
+              <td><%= u.added_at %></td>
+              <td><span class="badge <%= u.dm_sent === 1 ? 'sent' : 'pending' %>"><%= u.dm_sent === 1 ? 'Sent' : 'Pending' %></span></td>
+              <td>
+                <form method="POST" action="/dashboard/users/remove" style="display:inline;">
+                  <input type="hidden" name="userId" value="<%= u.user_id %>">
+                  <button type="submit" class="remove-btn">Remove</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+  <div class="footer">Discord Bot Admin Panel</div>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discord Bot Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #1a1a3e, #24243e);
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+    h1 {
+      font-size: 32px;
+      margin-bottom: 4px;
+      color: #5865F2;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    h1::before {
+      content: '';
+      display: inline-block;
+      width: 10px;
+      height: 32px;
+      background: #5865F2;
+      border-radius: 4px;
+    }
+    .subtitle { color: #888; margin-bottom: 24px; font-size: 14px; padding-left: 22px; }
+    .nav-links {
+      margin-bottom: 28px;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      background: rgba(22, 33, 62, 0.7);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 52, 96, 0.4);
+      backdrop-filter: blur(10px);
+    }
+    .nav-links a {
+      color: #888;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover { background: rgba(88, 101, 242, 0.15); color: #ccc; }
+    .nav-links a.active { background: #5865F2; color: #fff; box-shadow: 0 4px 12px rgba(88, 101, 242, 0.3); }
+    .stats { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+    .stat-card {
+      background: rgba(22, 33, 62, 0.7);
+      backdrop-filter: blur(10px);
+      padding: 20px 24px;
+      border-radius: 14px;
+      border: 1px solid rgba(15, 52, 96, 0.4);
+      flex: 1;
+      min-width: 140px;
+      transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); }
+    .stat-card .num { font-size: 28px; font-weight: 800; color: #5865F2; }
+    .stat-card .label { font-size: 13px; color: #888; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .card {
+      background: rgba(22, 33, 62, 0.7);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid rgba(15, 52, 96, 0.4);
+      margin-bottom: 20px;
+    }
+    .card h2 { font-size: 16px; color: #ccc; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .user-cell { display: flex; align-items: center; gap: 10px; }
+    .user-cell img { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(88, 101, 242, 0.3); }
+    .auth-table { width: 100%; border-collapse: collapse; }
+    .auth-table th, .auth-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid rgba(15, 52, 96, 0.4); font-size: 13px; }
+    .auth-table th { color: #666; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; background: rgba(0,0,0,0.15); }
+    .auth-table tr:hover td { background: rgba(88, 101, 242, 0.05); }
+    .guild-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .guild-card {
+      background: rgba(22, 33, 62, 0.7);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid rgba(15, 52, 96, 0.4);
+      transition: all 0.3s;
+    }
+    .guild-card:hover { border-color: rgba(88, 101, 242, 0.6); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(88, 101, 242, 0.1); }
+    .guild-card h3 { margin-bottom: 6px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+    .guild-card .id { color: #666; font-size: 12px; font-family: 'SF Mono', 'Fira Code', monospace; margin-bottom: 14px; }
+    .guild-card a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      background: #5865F2;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .guild-card a:hover { background: #4752c4; box-shadow: 0 4px 12px rgba(88, 101, 242, 0.3); }
+    .badge { display: inline-block; background: rgba(45, 55, 72, 0.8); padding: 3px 10px; border-radius: 6px; font-size: 11px; font-family: monospace; color: #999; }
+    code { background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: #b5bac1; font-family: 'SF Mono', 'Fira Code', monospace; }
+    .footer { margin-top: 60px; text-align: center; color: #444; font-size: 13px; border-top: 1px solid rgba(15, 52, 96, 0.3); padding-top: 24px; }
+    .empty-state { text-align: center; padding: 60px 20px; color: #555; }
+    .empty-state p { font-size: 14px; }
+    .mono { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; word-break: break-all; user-select: all; color: #b5bac1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Admin Panel</h1>
+    <p class="subtitle">Dashboard overview</p>
+    <div class="nav-links">
+      <a href="/dashboard" class="active">Servers</a>
+      <a href="/dashboard/users">DM Users</a>
+      <a href="/dashboard/settings">DM Settings</a>
+      <a href="/dashboard/embed">Embed Editor</a>
+      <a href="/dashboard/oauth">OAuth2</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="num"><%= guilds.length %></div>
+        <div class="label">Servers</div>
+      </div>
+      <div class="stat-card">
+        <div class="num"><%= userCount %></div>
+        <div class="label">DM Users</div>
+      </div>
+      <div class="stat-card">
+        <div class="num"><%= oauthCount %></div>
+        <div class="label">Authorized Users</div>
+      </div>
+    </div>
+
+    <% if (recentTokens && recentTokens.length > 0) { %>
+      <div class="card">
+        <h2>Recently Authorized Users</h2>
+        <table class="auth-table">
+          <thead><tr><th>User</th><th>User ID</th><th>Token</th><th>Scopes</th></tr></thead>
+          <tbody>
+            <% recentTokens.forEach(t => { %>
+              <tr>
+                <td><div class="user-cell"><% if (t.avatar) { %><img src="<%= t.avatar %>"><% } %><span><%= t.username || 'Unknown' %></span></div></td>
+                <td><code><%= t.user_id %></code></td>
+                <td><span class="mono"><%= t.access_token %></span></td>
+                <td><%= t.scopes %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+
+    <p class="subtitle">Select a server to manage</p>
+    <% if (guilds.length === 0) { %>
+      <div class="empty-state"><p>No servers found or bot is not connected.</p></div>
+    <% } else { %>
+      <div class="guild-grid">
+        <% guilds.forEach(g => { %>
+          <div class="guild-card">
+            <h3>
+              <%= g.name %>
+              <span class="badge"><%= g.id %></span>
+            </h3>
+            <p class="id">Owner: <%= g.owner ? 'Yes' : 'No' %></p>
+            <a href="/dashboard/guild/<%= g.id %>">Manage Server</a>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+  <div class="footer">Discord Bot Admin Panel</div>
+</body>
+</html>

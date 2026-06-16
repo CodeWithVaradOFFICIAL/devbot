@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= guild.name %> - Admin Panel</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #0f0c29, #1a1a3e, #24243e); color: #e0e0e0; min-height: 100vh; }
+    .container { max-width: 800px; margin: 0 auto; padding: 30px 20px; }
+    h1 { font-size: 32px; margin-bottom: 4px; color: #5865F2; display: flex; align-items: center; gap: 12px; }
+    h1::before { content: ''; display: inline-block; width: 10px; height: 32px; background: #5865F2; border-radius: 4px; }
+    .subtitle { color: #888; font-size: 14px; margin-bottom: 24px; padding-left: 22px; }
+    .back { margin-bottom: 20px; display: inline-flex; align-items: center; gap: 6px; color: #888; text-decoration: none; font-size: 14px; transition: color 0.2s; }
+    .back:hover { color: #5865F2; }
+    .card { background: rgba(22, 33, 62, 0.7); backdrop-filter: blur(10px); border-radius: 14px; padding: 20px 24px; border: 1px solid rgba(15, 52, 96, 0.4); margin-bottom: 20px; }
+    .guild-info p { margin-bottom: 6px; font-size: 14px; color: #888; }
+    .guild-info p strong { color: #ccc; }
+    h2 { font-size: 18px; color: #ccc; margin-bottom: 16px; margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+    .send-form label { display: block; margin-bottom: 6px; font-size: 13px; color: #888; font-weight: 500; }
+    .send-form select, .send-form textarea { width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(15, 52, 96, 0.4); background: rgba(26, 26, 46, 0.8); color: #e0e0e0; font-size: 14px; margin-bottom: 16px; outline: none; transition: border 0.2s; font-family: inherit; }
+    .send-form select:focus, .send-form textarea:focus { border-color: #5865F2; box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.15); }
+    .send-form textarea { min-height: 80px; resize: vertical; }
+    .send-form button { padding: 12px 28px; background: #5865F2; color: #fff; border: none; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+    .send-form button:hover { background: #4752c4; box-shadow: 0 4px 12px rgba(88, 101, 242, 0.3); }
+    .alert { background: rgba(27, 94, 32, 0.4); color: #a5d6a7; padding: 12px 18px; border-radius: 10px; margin-bottom: 20px; font-size: 14px; border: 1px solid rgba(27, 94, 32, 0.3); }
+    .channel-list { list-style: none; }
+    .channel-item { background: rgba(22, 33, 62, 0.5); padding: 10px 16px; border-radius: 8px; margin-bottom: 6px; border: 1px solid rgba(15, 52, 96, 0.3); display: flex; justify-content: space-between; align-items: center; }
+    .channel-item .name { font-weight: 500; font-size: 13px; }
+    .channel-item .id { color: #666; font-size: 11px; font-family: monospace; }
+    code { background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: #b5bac1; font-family: 'SF Mono', 'Fira Code', monospace; }
+    .footer { margin-top: 60px; text-align: center; color: #444; font-size: 13px; border-top: 1px solid rgba(15, 52, 96, 0.3); padding-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/dashboard" class="back">&larr; Back to servers</a>
+    <h1><%= guild.name %></h1>
+    <p class="subtitle">Server ID: <%= guild.id %></p>
+
+    <div class="card guild-info">
+      <p><strong>Owner ID:</strong> <code><%= guild.owner_id %></code></p>
+      <p><strong>Region:</strong> <%= guild.region || 'N/A' %></p>
+      <p><strong>Created:</strong> <%= new Date(guild.id / 4194304 + 1420070400000).toLocaleDateString() %></p>
+    </div>
+
+    <% if (locals.sent) { %><div class="alert">Message sent successfully!</div><% } %>
+
+    <h2>Send Message</h2>
+    <div class="card send-form">
+      <form method="POST" action="/dashboard/guild/<%= guild.id %>/send">
+        <label for="channelId">Channel</label>
+        <select name="channelId" id="channelId" required>
+          <option value="">-- Select channel --</option>
+          <% channels.forEach(c => { %>
+            <option value="<%= c.id %>"><%= c.name %> (<%= c.type %>)</option>
+          <% }) %>
+        </select>
+        <label for="message">Message</label>
+        <textarea name="message" id="message" placeholder="Type your message..." required></textarea>
+        <button type="submit">Send Message</button>
+      </form>
+    </div>
+  </div>
+  <div class="footer">Discord Bot Admin Panel</div>
+</body>
+</html>

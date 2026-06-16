@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OAuth2 - Admin Panel</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #0f0c29, #1a1a3e, #24243e); color: #e0e0e0; min-height: 100vh; }
+    .container { max-width: 900px; margin: 0 auto; padding: 30px 20px; }
+    h1 { font-size: 32px; margin-bottom: 4px; color: #5865F2; display: flex; align-items: center; gap: 12px; }
+    h1::before { content: ''; display: inline-block; width: 10px; height: 32px; background: #5865F2; border-radius: 4px; }
+    .subtitle { color: #888; font-size: 14px; margin-bottom: 24px; padding-left: 22px; }
+    .back { margin-bottom: 20px; display: inline-flex; align-items: center; gap: 6px; color: #888; text-decoration: none; font-size: 14px; transition: color 0.2s; }
+    .back:hover { color: #5865F2; }
+    .nav-links { margin-bottom: 28px; display: flex; gap: 4px; flex-wrap: wrap; background: rgba(22, 33, 62, 0.7); padding: 6px; border-radius: 12px; border: 1px solid rgba(15, 52, 96, 0.4); backdrop-filter: blur(10px); }
+    .nav-links a { color: #888; text-decoration: none; font-size: 13px; font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.2s; }
+    .nav-links a:hover { background: rgba(88, 101, 242, 0.15); color: #ccc; }
+    .nav-links a.active { background: #5865F2; color: #fff; box-shadow: 0 4px 12px rgba(88, 101, 242, 0.3); }
+    .card { background: rgba(22, 33, 62, 0.7); backdrop-filter: blur(10px); padding: 20px 24px; border-radius: 14px; border: 1px solid rgba(15, 52, 96, 0.4); margin-bottom: 20px; }
+    .card h2 { font-size: 16px; color: #ccc; margin-bottom: 12px; }
+    .card label { display: block; margin-bottom: 4px; font-size: 13px; color: #888; font-weight: 500; }
+    .card input, .card textarea { width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(15, 52, 96, 0.4); background: rgba(26, 26, 46, 0.8); color: #e0e0e0; font-size: 13px; margin-bottom: 12px; outline: none; transition: border 0.2s; font-family: inherit; }
+    .card input:focus, .card textarea:focus { border-color: #5865F2; box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.15); }
+    .card textarea { min-height: 60px; resize: vertical; }
+    .card .row { display: flex; gap: 10px; }
+    .card .row > * { flex: 1; }
+    .card button { padding: 12px 28px; background: #5865F2; color: #fff; border: none; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+    .card button:hover { background: #4752c4; box-shadow: 0 4px 12px rgba(88, 101, 242, 0.3); }
+    .alert { background: rgba(27, 94, 32, 0.4); color: #a5d6a7; padding: 12px 18px; border-radius: 10px; margin-bottom: 16px; font-size: 14px; border: 1px solid rgba(27, 94, 32, 0.3); }
+    .hint { color: #555; font-size: 12px; margin-bottom: 12px; }
+    .url-box { background: rgba(15, 52, 96, 0.4); padding: 12px 16px; border-radius: 8px; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; word-break: break-all; margin-bottom: 12px; color: #00a8fc; border: 1px solid rgba(15, 52, 96, 0.4); }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+    .badge.active { background: rgba(27, 94, 32, 0.6); color: #a5d6a7; }
+    .badge.expired { background: rgba(230, 81, 0, 0.6); color: #ffcc80; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid rgba(15, 52, 96, 0.4); font-size: 13px; }
+    th { color: #666; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; background: rgba(0,0,0,0.15); }
+    tr:hover td { background: rgba(88, 101, 242, 0.05); }
+    .remove-btn { padding: 6px 14px; background: #dc3545; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; transition: all 0.2s; }
+    .remove-btn:hover { background: #c82333; }
+    .token-cell { color: #b5bac1; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; word-break: break-all; cursor: pointer; user-select: all; max-width: 220px; }
+    .user-cell { display: flex; align-items: center; gap: 8px; }
+    .user-cell img { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(88, 101, 242, 0.3); }
+    code { background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: #b5bac1; font-family: 'SF Mono', 'Fira Code', monospace; }
+    .footer { margin-top: 60px; text-align: center; color: #444; font-size: 13px; border-top: 1px solid rgba(15, 52, 96, 0.3); padding-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/dashboard" class="back">&larr; Back to dashboard</a>
+    <h1>OAuth2 Authorization</h1>
+    <div class="nav-links">
+      <a href="/dashboard">Servers</a>
+      <a href="/dashboard/users">DM Users</a>
+      <a href="/dashboard/settings">DM Settings</a>
+      <a href="/dashboard/embed">Embed Editor</a>
+      <a href="/dashboard/oauth" class="active">OAuth2</a>
+    </div>
+
+    <% if (locals.saved) { %><div class="alert">OAuth2 settings saved!</div><% } %>
+
+    <div class="card">
+      <h2>OAuth2 Configuration</h2>
+      <p class="hint">Set up Discord OAuth2 so users can authorize your bot and receive a token. Create an OAuth2 app at <a href="https://discord.com/developers/applications" style="color:#5865F2;" target="_blank">Discord Developer Portal</a>.</p>
+
+      <div class="url-box">
+        Authorize URL: <strong><%= baseUrl %>/auth?state=USER_ID</strong>
+      </div>
+      <div class="url-box">
+        Callback URL (set in Discord Dev Portal): <strong><%= baseUrl %>/auth/callback</strong>
+      </div>
+
+      <form method="POST" action="/dashboard/oauth">
+        <div class="row">
+          <div>
+            <label>Client ID</label>
+            <input type="text" name="client_id" value="<%= oauth.clientId %>" placeholder="Discord OAuth2 Client ID">
+          </div>
+          <div>
+            <label>Client Secret</label>
+            <input type="password" name="client_secret" value="<%= oauth.clientSecret %>" placeholder="Discord OAuth2 Client Secret">
+          </div>
+        </div>
+
+        <label>Redirect URI (must match Discord Dev Portal exactly)</label>
+        <input type="text" name="redirect_uri" value="<%= oauth.redirectUri %>" placeholder="https://your-app.onrender.com/auth/callback">
+
+        <div class="row">
+          <div>
+            <label>Scopes (space-separated)</label>
+            <input type="text" name="scopes" value="<%= oauth.scopes %>" placeholder="identify email guilds">
+          </div>
+          <div>
+            <label>Button Text</label>
+            <input type="text" name="button_text" value="<%= oauth.buttonText %>" placeholder="Authorize with Discord">
+          </div>
+        </div>
+
+        <label>DM Message (after authorization)</label>
+        <p class="hint">Use <code>{{token}}</code> for access token, <code>{{user_id}}</code>, <code>{{username}}</code>, <code>{{scope}}</code>.</p>
+        <textarea name="dm_message" placeholder="Thank you! Your token: {{token}}"><%= oauth.dmMessage %></textarea>
+
+        <button type="submit">Save OAuth2 Settings</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Authorized Users (<%= tokens.length %>)</h2>
+      <% if (tokens.length === 0) { %>
+        <p style="color:#666;padding:20px;text-align:center;">No users have authorized yet.</p>
+      <% } else { %>
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>User ID</th>
+              <th>Token</th>
+              <th>Scopes</th>
+              <th>Expires</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% tokens.forEach(t => { %>
+              <tr>
+                <td><div class="user-cell"><% if (t.avatar) { %><img src="<%= t.avatar %>"><% } %><span><%= t.username || 'Unknown' %></span></div></td>
+                <td><code><%= t.user_id %></code></td>
+                <td><span class="token-cell"><%= t.access_token %></span></td>
+                <td><%= t.scopes %></td>
+                <td>
+                  <% if (new Date(t.expires_at) > new Date()) { %>
+                    <span class="badge active">Active</span>
+                  <% } else { %>
+                    <span class="badge expired">Expired</span>
+                  <% } %>
+                </td>
+                <td>
+                  <form method="POST" action="/dashboard/oauth/token/remove" style="display:inline;">
+                    <input type="hidden" name="userId" value="<%= t.user_id %>">
+                    <button type="submit" class="remove-btn">Revoke</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+  </div>
+  <div class="footer">Discord Bot Admin Panel</div>
+</body>
+</html>

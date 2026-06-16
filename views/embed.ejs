@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Embed Editor - Admin Panel</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #0f0c29, #1a1a3e, #24243e); color: #e0e0e0; min-height: 100vh; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+    h1 { font-size: 32px; margin-bottom: 4px; color: #5865F2; display: flex; align-items: center; gap: 12px; }
+    h1::before { content: ''; display: inline-block; width: 10px; height: 32px; background: #5865F2; border-radius: 4px; }
+    .subtitle { color: #888; font-size: 14px; margin-bottom: 24px; padding-left: 22px; }
+    .back { margin-bottom: 20px; display: inline-flex; align-items: center; gap: 6px; color: #888; text-decoration: none; font-size: 14px; transition: color 0.2s; }
+    .back:hover { color: #5865F2; }
+    .nav-links { margin-bottom: 28px; display: flex; gap: 4px; flex-wrap: wrap; background: rgba(22, 33, 62, 0.7); padding: 6px; border-radius: 12px; border: 1px solid rgba(15, 52, 96, 0.4); backdrop-filter: blur(10px); }
+    .nav-links a { color: #888; text-decoration: none; font-size: 13px; font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.2s; }
+    .nav-links a:hover { background: rgba(88, 101, 242, 0.15); color: #ccc; }
+    .nav-links a.active { background: #5865F2; color: #fff; box-shadow: 0 4px 12px rgba(88, 101, 242, 0.3); }
+    .layout { display: grid; grid-template-columns: 1fr 400px; gap: 24px; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: rgba(22, 33, 62, 0.7); backdrop-filter: blur(10px); padding: 20px; border-radius: 14px; border: 1px solid rgba(15, 52, 96, 0.4); margin-bottom: 16px; }
+    .card h2 { font-size: 16px; color: #ccc; margin-bottom: 12px; }
+    .card label { display: block; margin-bottom: 4px; font-size: 13px; color: #888; }
+    .card input, .card textarea { width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(15, 52, 96, 0.4); background: rgba(26, 26, 46, 0.8); color: #e0e0e0; font-size: 13px; margin-bottom: 12px; outline: none; transition: border 0.2s; }
+    .card input:focus, .card textarea:focus { border-color: #5865F2; box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.15); }
+    .card textarea { min-height: 60px; resize: vertical; }
+    .card .row { display: flex; gap: 10px; }
+    .card .row > * { flex: 1; }
+    .card button { padding: 12px 28px; background: #5865F2; color: #fff; border: none; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+    .card button:hover { background: #4752c4; box-shadow: 0 4px 12px rgba(88, 101, 242, 0.3); }
+    .card .field-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; padding: 10px; background: rgba(26, 26, 46, 0.5); border-radius: 8px; }
+    .card .field-row input[type="text"] { margin-bottom: 0; flex: 1; }
+    .card .field-row label { margin-bottom: 0; white-space: nowrap; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+    .card .field-row .remove-field { background: #dc3545; padding: 6px 12px; font-size: 12px; border: none; border-radius: 6px; color: #fff; cursor: pointer; }
+    .card .field-row .remove-field:hover { background: #c82333; }
+    .add-field-btn { background: rgba(45, 55, 72, 0.6); color: #aaa; border: 1px dashed rgba(15, 52, 96, 0.4); padding: 10px; border-radius: 8px; cursor: pointer; width: 100%; font-size: 13px; margin-top: 4px; transition: all 0.2s; }
+    .add-field-btn:hover { background: rgba(15, 52, 96, 0.4); color: #e0e0e0; }
+    .toggle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .toggle-row label { font-size: 14px; color: #ccc; cursor: pointer; }
+    .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #5865F2; cursor: pointer; }
+    .alert { background: rgba(27, 94, 32, 0.4); color: #a5d6a7; padding: 12px 18px; border-radius: 10px; margin-bottom: 16px; font-size: 14px; border: 1px solid rgba(27, 94, 32, 0.3); }
+
+    .preview-card { background: rgba(22, 33, 62, 0.7); backdrop-filter: blur(10px); border-radius: 14px; border: 1px solid rgba(15, 52, 96, 0.4); overflow: hidden; position: sticky; top: 20px; }
+    .preview-card h2 { font-size: 16px; color: #ccc; padding: 16px 20px 0; margin-bottom: 12px; }
+    .preview-area { padding: 0 20px 20px; }
+    .embed-preview { background: #2b2d31; border-left: 4px solid <%= embed.color || '#5865F2' %>; border-radius: 4px; padding: 16px; max-width: 100%; }
+    .embed-preview .author { font-size: 12px; color: #b5bac1; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+    .embed-preview .author img { width: 20px; height: 20px; border-radius: 50%; }
+    .embed-preview .title { font-size: 16px; font-weight: 600; color: #00a8fc; margin-bottom: 4px; }
+    .embed-preview .description { font-size: 14px; color: #dbdee1; white-space: pre-wrap; margin-bottom: 8px; }
+    .embed-preview .fields { display: flex; flex-wrap: wrap; gap: 8px; }
+    .embed-preview .field { flex: 1 1 45%; }
+    .embed-preview .field.inline { flex: 0 1 auto; min-width: 120px; }
+    .embed-preview .field .fname { font-size: 13px; font-weight: 600; color: #dbdee1; margin-bottom: 2px; }
+    .embed-preview .field .fvalue { font-size: 13px; color: #b5bac1; white-space: pre-wrap; }
+    .embed-preview .thumbnail { float: right; max-width: 80px; max-height: 80px; border-radius: 4px; margin-left: 8px; }
+    .embed-preview .image { max-width: 100%; border-radius: 4px; margin-top: 8px; }
+    .embed-preview .footer { font-size: 11px; color: #b5bac1; margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+    .embed-preview .footer img { width: 16px; height: 16px; border-radius: 50%; }
+    .no-embed { color: #666; text-align: center; padding: 40px; font-size: 14px; }
+    .footer-note { margin-top: 40px; text-align: center; color: #555; font-size: 13px; }
+
+    .color-input-wrap { display: flex; align-items: center; gap: 8px; }
+    .color-input-wrap input[type="color"] { width: 40px; height: 36px; padding: 2px; border: 1px solid #0f3460; border-radius: 6px; background: #1a1a2e; cursor: pointer; margin-bottom: 12px; }
+    .color-input-wrap input[type="text"] { margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/dashboard" class="back">&larr; Back to dashboard</a>
+    <h1>Embed Editor</h1>
+    <div class="nav-links">
+      <a href="/dashboard">Servers</a>
+      <a href="/dashboard/users">DM Users</a>
+      <a href="/dashboard/settings">DM Settings</a>
+      <a href="/dashboard/embed" class="active">Embed Editor</a>
+      <a href="/dashboard/oauth">OAuth2</a>
+    </div>
+
+    <% if (locals.saved) { %><div class="alert">Embed saved successfully!</div><% } %>
+
+    <div class="layout">
+      <div>
+        <form method="POST" action="/dashboard/embed" id="embedForm">
+          <div class="toggle-row">
+            <label for="use_embed">
+              <input type="checkbox" name="use_embed" id="use_embed" <%= useEmbed === 'true' ? 'checked' : '' %>>
+              Use embed instead of plain text for DMs
+            </label>
+          </div>
+
+          <div class="card">
+            <h2>Author</h2>
+            <div class="row">
+              <div>
+                <label>Name</label>
+                <input type="text" name="author_name" value="<%= embed.author.name %>">
+              </div>
+              <div>
+                <label>Icon URL</label>
+                <input type="text" name="author_icon" value="<%= embed.author.icon_url %>" placeholder="https://...">
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Title & Description</h2>
+            <label>Title</label>
+            <input type="text" name="title" value="<%= embed.title %>">
+            <label>Description</label>
+            <textarea name="description"><%= embed.description %></textarea>
+            <label>Color</label>
+            <div class="color-input-wrap">
+              <input type="color" name="color" value="<%= embed.color %>">
+              <input type="text" name="color_hex" value="<%= embed.color %>" placeholder="#5865F2">
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Thumbnail & Image</h2>
+            <div class="row">
+              <div>
+                <label>Thumbnail URL</label>
+                <input type="text" name="thumbnail_url" value="<%= embed.thumbnail.url %>" placeholder="https://...">
+              </div>
+              <div>
+                <label>Image URL</label>
+                <input type="text" name="image_url" value="<%= embed.image.url %>" placeholder="https://...">
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Fields</h2>
+            <div id="fieldsContainer">
+              <% embed.fields.forEach((f, i) => { %>
+                <div class="field-row">
+                  <input type="text" name="field_names" value="<%= f.name %>" placeholder="Field name">
+                  <input type="text" name="field_values" value="<%= f.value %>" placeholder="Field value">
+                  <label>
+                    <input type="checkbox" name="field_inlines" value="on" <%= f.inline ? 'checked' : '' %>>
+                    Inline
+                  </label>
+                  <button type="button" class="remove-field" onclick="this.parentElement.remove()">X</button>
+                </div>
+              <% }) %>
+            </div>
+            <button type="button" class="add-field-btn" onclick="addField()">+ Add Field</button>
+          </div>
+
+          <div class="card">
+            <h2>Footer</h2>
+            <div class="row">
+              <div>
+                <label>Text</label>
+                <input type="text" name="footer_text" value="<%= embed.footer.text %>">
+              </div>
+              <div>
+                <label>Icon URL</label>
+                <input type="text" name="footer_icon" value="<%= embed.footer.icon_url %>" placeholder="https://...">
+              </div>
+            </div>
+          </div>
+
+          <button type="submit">Save Embed</button>
+        </form>
+      </div>
+
+      <div>
+        <div class="preview-card">
+          <h2>Live Preview</h2>
+          <div class="preview-area" id="livePreview">
+            <div class="embed-preview" style="border-left-color: <%= embed.color || '#5865F2' %>;">
+              <% if (embed.author.name) { %>
+                <div class="author">
+                  <% if (embed.author.icon_url) { %><img src="<%= embed.author.icon_url %>" alt=""><% } %>
+                  <%= embed.author.name %>
+                </div>
+              <% } %>
+              <% if (embed.title) { %><div class="title"><%= embed.title %></div><% } %>
+              <% if (embed.thumbnail.url) { %><img class="thumbnail" src="<%= embed.thumbnail.url %>" alt=""><% } %>
+              <% if (embed.description) { %><div class="description"><%= embed.description %></div><% } %>
+              <% if (embed.fields.length > 0) { %>
+                <div class="fields">
+                  <% embed.fields.forEach(f => { %>
+                    <div class="field<%= f.inline ? ' inline' : '' %>">
+                      <div class="fname"><%= f.name %></div>
+                      <div class="fvalue"><%= f.value %></div>
+                    </div>
+                  <% }) %>
+                </div>
+              <% } %>
+              <% if (embed.image.url) { %><img class="image" src="<%= embed.image.url %>" alt=""><% } %>
+              <% if (embed.footer.text || embed.footer.icon_url) { %>
+                <div class="footer">
+                  <% if (embed.footer.icon_url) { %><img src="<%= embed.footer.icon_url %>" alt=""><% } %>
+                  <%= embed.footer.text %>
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">Discord Bot Admin Panel</div>
+
+  <script>
+    function addField() {
+      const container = document.getElementById('fieldsContainer');
+      const div = document.createElement('div');
+      div.className = 'field-row';
+      div.innerHTML = `
+        <input type="text" name="field_names" placeholder="Field name">
+        <input type="text" name="field_values" placeholder="Field value">
+        <label>
+          <input type="checkbox" name="field_inlines" value="on">
+          Inline
+        </label>
+        <button type="button" class="remove-field" onclick="this.parentElement.remove()">X</button>
+      `;
+      container.appendChild(div);
+    }
+
+    function updatePreview() {
+      const form = document.getElementById('embedForm');
+      const data = new FormData(form);
+      // We'll reload the page on save anyway, so the server-rendered preview is fine.
+      // For a true live preview we'd need an API endpoint, but this is good enough.
+    }
+
+    document.querySelectorAll('input, textarea, select').forEach(el => {
+      el.addEventListener('input', function() {
+        const preview = document.getElementById('livePreview');
+        const embedData = {};
+
+        embedData.author_name = document.querySelector('[name="author_name"]')?.value || '';
+        embedData.author_icon = document.querySelector('[name="author_icon"]')?.value || '';
+        embedData.title = document.querySelector('[name="title"]')?.value || '';
+        embedData.description = document.querySelector('[name="description"]')?.value || '';
+        embedData.color = document.querySelector('[name="color"]')?.value || '#5865F2';
+        embedData.thumbnail_url = document.querySelector('[name="thumbnail_url"]')?.value || '';
+        embedData.image_url = document.querySelector('[name="image_url"]')?.value || '';
+        embedData.footer_text = document.querySelector('[name="footer_text"]')?.value || '';
+        embedData.footer_icon = document.querySelector('[name="footer_icon"]')?.value || '';
+
+        const fieldNames = document.querySelectorAll('[name="field_names"]');
+        const fieldValues = document.querySelectorAll('[name="field_values"]');
+        const fieldInlines = document.querySelectorAll('[name="field_inlines"]');
+
+        preview.innerHTML = buildEmbedHtml(embedData, fieldNames, fieldValues, fieldInlines);
+      });
+    });
+
+    function buildEmbedHtml(data, fieldNames, fieldValues, fieldInlines) {
+      let html = '<div class="embed-preview" style="border-left-color: ' + data.color + '">';
+
+      if (data.author_name) {
+        html += '<div class="author">';
+        if (data.author_icon) html += '<img src="' + escapeHtml(data.author_icon) + '">';
+        html += escapeHtml(data.author_name) + '</div>';
+      }
+      if (data.title) html += '<div class="title">' + escapeHtml(data.title) + '</div>';
+      if (data.thumbnail_url) html += '<img class="thumbnail" src="' + escapeHtml(data.thumbnail_url) + '">';
+      if (data.description) html += '<div class="description">' + escapeHtml(data.description) + '</div>';
+
+      if (fieldNames.length > 0) {
+        html += '<div class="fields">';
+        for (let i = 0; i < fieldNames.length; i++) {
+          if (fieldNames[i].value) {
+            const inline = fieldInlines[i] && fieldInlines[i].checked ? ' inline' : '';
+            html += '<div class="field' + inline + '">';
+            html += '<div class="fname">' + escapeHtml(fieldNames[i].value) + '</div>';
+            html += '<div class="fvalue">' + escapeHtml(fieldValues[i]?.value || '') + '</div>';
+            html += '</div>';
+          }
+        }
+        html += '</div>';
+      }
+
+      if (data.image_url) html += '<img class="image" src="' + escapeHtml(data.image_url) + '">';
+      if (data.footer_text || data.footer_icon) {
+        html += '<div class="footer">';
+        if (data.footer_icon) html += '<img src="' + escapeHtml(data.footer_icon) + '">';
+        html += escapeHtml(data.footer_text) + '</div>';
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function escapeHtml(text) {
+      const d = document.createElement('div');
+      d.textContent = text;
+      return d.innerHTML;
+    }
+  </script>
+</body>
+</html>
